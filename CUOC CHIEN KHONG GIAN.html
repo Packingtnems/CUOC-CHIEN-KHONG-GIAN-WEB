@@ -1,0 +1,3016 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuộc Chiến Không Gian - Boss Bắn Đạn Theo Dõi</title>
+    <style>
+* {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Orbitron', 'Arial', sans-serif;
+            user-select: none;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a2a 0%, #000010 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 10px;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        
+        .game-header {
+            width: 100%;
+            max-width: 900px;
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            position: relative;
+        }
+        
+        .game-title {
+            background: linear-gradient(to right, #00aaff, #00ffaa, #ff00ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 32px;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(0, 200, 255, 0.9);
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+        
+        .game-subtitle {
+            color: #88ddff;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .sound-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 100;
+        }
+        
+        .sound-btn {
+            background: rgba(0, 50, 100, 0.8);
+            border: 2px solid #00ffff;
+            border-radius: 8px;
+            color: white;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 10px rgba(0, 200, 255, 0.6);
+            backdrop-filter: blur(5px);
+            font-size: 18px;
+        }
+        
+        .sound-btn:hover {
+            background: rgba(0, 100, 200, 0.9);
+            transform: scale(1.1);
+        }
+        
+        .game-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            width: 100%;
+            max-width: 900px;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        
+        .left-panel, .right-panel {
+            flex: 1;
+            min-width: 250px;
+            max-width: 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .game-container {
+            flex: 2;
+            min-width: 400px;
+            max-width: 500px;
+            position: relative;
+        }
+        
+        #gameCanvas {
+            width: 100%;
+            height: 450px;
+            border: 3px solid #00ffff;
+            border-radius: 10px;
+            background: radial-gradient(ellipse at center, #001133 0%, #000000 70%);
+            box-shadow: 0 0 25px rgba(0, 200, 255, 0.7);
+            cursor: crosshair;
+            display: block;
+            -webkit-user-drag: none;
+            -khtml-user-drag: none;
+            -moz-user-drag: none;
+            -o-user-drag: none;
+            user-drag: none;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .stat-box {
+            background: rgba(0, 30, 60, 0.9);
+            border: 2px solid;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 0 15px rgba(0, 150, 255, 0.6);
+            backdrop-filter: blur(5px);
+        }
+        
+        .stat-box:nth-child(1) { border-color: #00ffff; }
+        .stat-box:nth-child(2) { border-color: #ff3300; }
+        .stat-box:nth-child(3) { border-color: #ffcc00; }
+        .stat-box:nth-child(4) { border-color: #00ff88; }
+        
+        .stat-label {
+            color: #aaddff;
+            font-size: 16px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .stat-value {
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: bold;
+            text-shadow: 0 0 10px;
+        }
+        
+        .stat-box:nth-child(1) .stat-value { text-shadow: 0 0 10px #00ffff; }
+        .stat-box:nth-child(2) .stat-value { text-shadow: 0 0 10px #ff3300; }
+        .stat-box:nth-child(3) .stat-value { text-shadow: 0 0 10px #ffcc00; }
+        .stat-box:nth-child(4) .stat-value { text-shadow: 0 0 10px #00ff88; }
+        
+        .health-container {
+            margin-top: 12px;
+        }
+        
+        .health-label {
+            color: #ff8888;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .health-bar-container {
+            width: 100%;
+            height: 25px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #ff3300;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .health-bar {
+            height: 100%;
+            background: linear-gradient(to right, #ff0000, #ff9900, #00ff00);
+            width: 100%;
+            transition: width 0.3s;
+            box-shadow: 0 0 12px #ff3300;
+        }
+        
+        .controls-info {
+            background: rgba(0, 30, 60, 0.9);
+            border: 2px solid #00ffaa;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 15px rgba(0, 255, 170, 0.6);
+            backdrop-filter: blur(5px);
+        }
+        
+        .controls-info h3 {
+            color: #00ffaa;
+            margin-bottom: 15px;
+            font-size: 20px;
+            text-shadow: 0 0 8px #00ffaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+        
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .control-item {
+            background: rgba(0, 50, 100, 0.7);
+            border-radius: 6px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .control-key {
+            color: #ffff00;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 4px 12px;
+            border-radius: 5px;
+            border: 1px solid #ffff00;
+        }
+        
+        .control-desc {
+            color: #ccffff;
+            font-size: 14px;
+        }
+        
+        .powerups-container {
+            background: rgba(0, 30, 60, 0.9);
+            border: 2px solid #ff00ff;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.6);
+            backdrop-filter: blur(5px);
+        }
+        
+        .powerups-container h3 {
+            color: #ff00ff;
+            margin-bottom: 12px;
+            font-size: 18px;
+            text-shadow: 0 0 8px #ff00ff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+        
+        .powerups-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .powerup {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            background: rgba(0, 20, 40, 0.7);
+            border-radius: 6px;
+            border: 1px solid #ff00ff;
+        }
+        
+        .powerup-icon {
+            color: #ff00ff;
+            font-size: 22px;
+            text-shadow: 0 0 8px #ff00ff;
+        }
+        
+        .powerup-info {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        
+        .powerup-name {
+            color: #ffaaff;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .powerup-timer {
+            color: #ffff00;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 0 0 8px #ffff00;
+        }
+        
+        .game-ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            padding: 15px;
+        }
+        
+        .boss-health-container {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #ff0000;
+            border-radius: 12px;
+            overflow: hidden;
+            display: none;
+            z-index: 10;
+        }
+        
+        .boss-health-bar {
+            height: 100%;
+            background: linear-gradient(to right, #ff0000, #ffff00);
+            width: 100%;
+            transition: width 0.5s;
+            box-shadow: 0 0 15px #ff0000;
+        }
+        
+        .boss-label {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ff0000;
+            font-size: 20px;
+            font-weight: bold;
+            text-shadow: 0 0 12px #ff0000;
+            text-transform: uppercase;
+        }
+        
+        .mobile-controls {
+            display: none;
+            position: absolute;
+            bottom: 80px;
+            width: 100%;
+            justify-content: space-around;
+            pointer-events: none;
+            padding: 0 20px;
+        }
+        
+        .mobile-btn {
+            width: 70px;
+            height: 70px;
+            background: rgba(0, 100, 200, 0.8);
+            border: 2px solid #00aaff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            pointer-events: auto;
+            box-shadow: 0 0 20px rgba(0, 150, 255, 0.8);
+            backdrop-filter: blur(5px);
+        }
+        
+        .message-overlay {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 15, 40, 0.95);
+            border: 3px solid #00ffff;
+            border-radius: 15px;
+            padding: 30px 40px;
+            text-align: center;
+            z-index: 1000;
+            box-shadow: 0 0 30px rgba(0, 200, 255, 0.9);
+            backdrop-filter: blur(10px);
+            min-width: 400px;
+            display: none;
+        }
+        
+        .message-title {
+            color: #00ffff;
+            font-size: 32px;
+            margin-bottom: 15px;
+            text-shadow: 0 0 20px #00aaff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .message-text {
+            color: #ccffff;
+            font-size: 18px;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+        
+        .btn {
+            background: linear-gradient(to bottom, #00aaff, #0066cc);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 12px 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 100, 255, 0.6);
+            pointer-events: auto;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background: linear-gradient(to bottom, #00ccff, #0088ff);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 150, 255, 0.8);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .hit-indicator {
+            position: absolute;
+            color: #ffff00;
+            font-size: 20px;
+            font-weight: bold;
+            text-shadow: 0 0 8px #ffff00;
+            pointer-events: none;
+            z-index: 50;
+            animation: floatUp 1s forwards;
+        }
+        
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-40px); }
+        }
+        
+        @media (max-width: 992px) {
+            .game-content {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .left-panel, .right-panel {
+                max-width: 100%;
+                width: 100%;
+            }
+            
+            .game-container {
+                order: 1;
+                width: 100%;
+                max-width: 500px;
+            }
+            
+            .left-panel {
+                order: 2;
+            }
+            
+            .right-panel {
+                order: 3;
+            }
+            
+            .game-title {
+                font-size: 28px;
+            }
+            
+            #gameCanvas {
+                height: 400px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .game-title {
+                font-size: 24px;
+            }
+            
+            #gameCanvas {
+                height: 350px;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .mobile-controls {
+                display: flex;
+            }
+            
+            .message-overlay {
+                min-width: 90%;
+                padding: 25px;
+            }
+            
+            .message-title {
+                font-size: 26px;
+            }
+            
+            .message-text {
+                font-size: 16px;
+            }
+            
+            .btn {
+                font-size: 16px;
+                padding: 10px 25px;
+            }
+            
+            .sound-controls {
+                top: 5px;
+                right: 5px;
+            }
+            
+            .sound-btn {
+                width: 35px;
+                height: 35px;
+                font-size: 16px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            body {
+                padding: 5px;
+            }
+            
+            .game-title {
+                font-size: 22px;
+                letter-spacing: 1px;
+            }
+            
+            #gameCanvas {
+                height: 300px;
+            }
+            
+            .game-container {
+                min-width: 100%;
+            }
+            
+            .mobile-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+            
+            .stat-value {
+                font-size: 24px;
+            }
+            
+            .controls-info {
+                padding: 15px;
+            }
+            
+            .controls-info h3 {
+                font-size: 18px;
+            }
+        }
+        
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        .game-footer {
+            margin-top: 20px;
+            color: #88aaff;
+            text-align: center;
+            font-size: 14px;
+            padding: 12px;
+            background: rgba(0, 20, 40, 0.5);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 900px;
+        }
+        
+        .warning-indicator {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ff0000;
+            font-size: 22px;
+            font-weight: bold;
+            text-shadow: 0 0 12px #ff0000;
+            text-transform: uppercase;
+            z-index: 20;
+            animation: warningPulse 0.5s infinite;
+            display: none;
+        }
+        
+        @keyframes warningPulse {
+            0% { opacity: 0.3; transform: translateX(-50%) scale(1); }
+            50% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+            100% { opacity: 0.3; transform: translateX(-50%) scale(1); }
+        }
+        
+        .target-line {
+            position: absolute;
+            background: rgba(255, 0, 0, 0.5);
+            height: 2px;
+            pointer-events: none;
+            z-index: 5;
+            transform-origin: 0 0;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(to bottom, #ff4444, #cc0000);
+        }
+        
+        .btn-danger:hover {
+            background: linear-gradient(to bottom, #ff6666, #ff0000);
+        }
+        
+        .btn-success {
+            background: linear-gradient(to bottom, #00cc66, #009944);
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(to bottom, #00ee77, #00bb55);
+        }
+        
+        /* Hiệu ứng đạn nhiều tia */
+        .spread-bullet {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        .enemy-bullet {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="game-header">
+        <div class="game-title">CUỘC CHIẾN KHÔNG GIAN - NÂNG CẤP</div>
+        <div class="game-subtitle">Cẩn thận! Kẻ thù giờ đã biết bắn!</div>
+        <div class="sound-controls">
+            <button class="sound-btn" id="soundToggleBtn">
+                <i class="fas fa-volume-up"></i>
+            </button>
+        </div>
+    </div>
+    
+    <div class="game-content">
+        <!-- Panel bên trái: Thông số game -->
+        <div class="left-panel">
+            <div class="stats-container">
+                <div class="stat-box">
+                    <div class="stat-label">ĐIỂM SỐ</div>
+                    <div class="stat-value" id="score">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">CẤP ĐỘ</div>
+                    <div class="stat-value" id="level">1</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">MÁU</div>
+                    <div class="stat-value" id="health">100</div>
+                    <div class="health-container">
+                        <div class="health-bar-container">
+                            <div class="health-bar" id="healthBar"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">KẺ THÙ</div>
+                    <div class="stat-value" id="enemies">10/10</div>
+                </div>
+            </div>
+            
+            <div class="powerups-container">
+                <h3>POWER-UPS ĐANG HOẠT ĐỘNG</h3>
+                <div class="powerups-list" id="powerupsList">
+                    <div class="powerup-placeholder" style="color: #888; text-align: center; padding: 15px;">
+                        Chưa có power-up nào
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Khu vực game chính -->
+        <div class="game-container">
+            <canvas id="gameCanvas"></canvas>
+            
+            <div class="game-ui-overlay">
+                <div class="boss-health-container" id="bossHealthContainer">
+                    <div class="boss-label">BOSS</div>
+                    <div class="boss-health-bar" id="bossHealthBar"></div>
+                </div>
+                
+                <div class="warning-indicator" id="warningIndicator">BOSS ĐANG NHẮM BẮN!</div>
+                
+                <div class="mobile-controls">
+                    <div class="mobile-btn" id="mobileShoot"><i class="fas fa-fire"></i></div>
+                    <div class="mobile-btn" id="mobileBoost"><i class="fas fa-rocket"></i></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Panel bên phải: Điều khiển -->
+        <div class="right-panel">
+            <div class="controls-info">
+                <h3>ĐIỀU KHIỂN TRÒ CHƠI</h3>
+                <div class="controls-grid">
+                    <div class="control-item">
+                        <div class="control-key">W A S D</div>
+                        <div class="control-desc">Di chuyển tàu</div>
+                    </div>
+                    <div class="control-item">
+                        <div class="control-key">MŨI TÊN</div>
+                        <div class="control-desc">Di chuyển tàu</div>
+                    </div>
+                    <div class="control-item">
+                        <div class="control-key">CLICK CHUỘT</div>
+                        <div class="control-desc">Bắn đạn</div>
+                    </div>
+                    <div class="control-item">
+                        <div class="control-key">PHÍM CÁCH</div>
+                        <div class="control-desc">Bắn đạn</div>
+                    </div>
+                    <div class="control-item">
+                        <div class="control-key">SHIFT</div>
+                        <div class="control-desc">Tăng tốc</div>
+                    </div>
+                    <div class="control-item">
+                        <div class="control-key">P</div>
+                        <div class="control-desc">Tạm dừng</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="controls-info">
+                <h3>TÍNH NĂNG MỚI</h3>
+                <div style="color: #ccffff; font-size: 14px; line-height: 1.5;">
+                    <p>• <span style="color:#ff00ff">ĐẠN NHIỀU TIA:</span> Power-up mới! Bắn 5 viên cùng lúc</p>
+                    <p>• <span style="color:#ff0000">KẺ THÙ BIẾT BẮN:</span> Địch bắn đạn thẳng xuống</p>
+                    <p>• <span style="color:#ffff00">BOSS NHẮM BẮN!</span> Đạn bay thẳng về phía bạn</p>
+                    <p>• <span style="color:#00ff00">Chiến thuật:</span> Di chuyển liên tục để tránh đạn</p>
+                    <p>• <span style="color:#ff9900">Power-up hiếm:</span> Đạn nhiều tia chỉ xuất hiện 5%</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="game-footer">
+        <p>Game được phát triển bởi LEELUXT | Điểm cao: <span id="highScoreDisplay">0</span> | <span id="saveStatus" style="color:#00ff88;"></span></p>
+    </div>
+    
+    <!-- Các màn hình popup -->
+    <div class="message-overlay" id="startScreen">
+        <div class="message-title">CUỘC CHIẾN KHÔNG GIAN NÂNG CẤP</div>
+        <div class="message-text">CẢNH BÁO: Kẻ thù giờ đã BIẾT BẮN!<br><br>Power-up mới: ĐẠN NHIỀU TIA - Bắn 5 viên cùng lúc!</div>
+        <button class="btn" id="startBtn">BẮT ĐẦU GAME MỚI</button>
+        <button class="btn btn-success" id="continueBtn" style="margin-top: 10px;">TIẾP TỤC GAME CŨ</button>
+        <div style="margin-top: 15px; color: #88aaff; font-size: 16px;">
+            <i class="fas fa-trophy"></i> Điểm cao: <span id="highScore">0</span>
+        </div>
+    </div>
+    
+    <div class="message-overlay" id="gameOverScreen" style="display: none;">
+        <div class="message-title">THẤT BẠI</div>
+        <div class="message-text" id="gameOverText">Phi thuyền của bạn đã bị phá hủy!</div>
+        <button class="btn" id="restartBtn">CHƠI LẠI</button>
+    </div>
+    
+    <div class="message-overlay" id="levelCompleteScreen" style="display: none;">
+        <div class="message-title">HOÀN THÀNH CẤP ĐỘ!</div>
+        <div class="message-text" id="levelCompleteText">Bạn đã tiêu diệt tất cả kẻ thù!</div>
+        <button class="btn" id="nextLevelBtn">CẤP ĐỘ TIẾP THEO</button>
+    </div>
+
+   <!-- Audio Elements - Sử dụng file âm thanh thực -->
+<audio id="shootSound" preload="auto" src="shoot.wav"></audio>
+<audio id="enemyShootSound" preload="auto" src="enemyShoot.wav"></audio>
+<audio id="explosionSound" preload="auto" src="explosion.wav"></audio>
+<audio id="powerupSound" preload="auto" src="powerup.wav"></audio>
+<audio id="hitSound" preload="auto" src="hit.wav"></audio>
+<audio id="levelCompleteSound" preload="auto" src="levelComplete.wav"></audio>
+<audio id="gameOverSound" preload="auto" src="gameOver.wav"></audio>
+<audio id="backgroundMusic" preload="auto" loop src="backgroundMusic.wav"></audio>
+    <script>
+        // Lấy các phần tử DOM
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const healthElement = document.getElementById('health');
+        const healthBar = document.getElementById('healthBar');
+        const levelElement = document.getElementById('level');
+        const enemiesElement = document.getElementById('enemies');
+        const bossHealthContainer = document.getElementById('bossHealthContainer');
+        const bossHealthBar = document.getElementById('bossHealthBar');
+        const warningIndicator = document.getElementById('warningIndicator');
+        const powerupsList = document.getElementById('powerupsList');
+        const highScoreDisplay = document.getElementById('highScoreDisplay');
+        const startScreen = document.getElementById('startScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const levelCompleteScreen = document.getElementById('levelCompleteScreen');
+        const highScoreElement = document.getElementById('highScore');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const nextLevelBtn = document.getElementById('nextLevelBtn');
+        const mobileShootBtn = document.getElementById('mobileShoot');
+        const mobileBoostBtn = document.getElementById('mobileBoost');
+        const continueBtn = document.getElementById('continueBtn');
+        const saveStatus = document.getElementById('saveStatus');
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        
+        // Khóa lưu game
+        const SAVE_KEY = 'spaceWarSaveData';
+        
+        // Biến game
+        let game = {
+            running: false,
+            score: 0,
+            highScore: localStorage.getItem('spaceWarHighScore') || 0,
+            level: 1,
+            player: {
+                x: 0,
+                y: 0,
+                width: 60,
+                height: 80,
+                speed: 5,
+                health: 100,
+                maxHealth: 100,
+                color: '#00aaff',
+                bullets: [],
+                lastShot: 0,
+                shootDelay: 250,
+                isBoosting: false,
+                boostSpeed: 8,
+                damage: 15,
+                activePowerups: [],
+                shield: 0,
+                spreadShot: false, // POWER-UP MỚI: Đạn nhiều tia
+                spreadShotEndTime: 0,
+                spreadShotCount: 5, // Số lượng tia đạn
+                spreadAngle: 30 // Góc bắn tỏa
+            },
+            enemies: [],
+            enemyCount: 0,
+            maxEnemies: 10,
+            particles: [],
+            stars: [],
+            powerups: [],
+            keys: {},
+            mouse: {
+                x: 0,
+                y: 0,
+                down: false
+            },
+            hitIndicators: [],
+            lastTime: 0,
+            animationId: null,
+            bossActive: false,
+            boss: null,
+            bossBullets: [],
+            warningActive: false,
+            warningTimer: 0,
+            targetLines: [],
+            bossShooting: false,
+            bossShotCount: 0,
+            lastSaveTime: 0,
+            hasValidSave: false,
+            enemyBullets: [] // Đạn của kẻ thù thường
+        };
+
+        // Biến âm thanh
+        let soundEnabled = true;
+        let audioElements = {};
+        
+        // ========== HÀM ÂM THANH ==========
+        
+        function initAudio() {
+            audioElements = {
+                shoot: document.getElementById('shootSound'),
+                enemyShoot: document.getElementById('enemyShootSound'),
+                bossShoot: document.getElementById('bossShootSound'),
+                explosion: document.getElementById('explosionSound'),
+                powerup: document.getElementById('powerupSound'),
+                hit: document.getElementById('hitSound'),
+                levelComplete: document.getElementById('levelCompleteSound'),
+                gameOver: document.getElementById('gameOverSound'),
+                background: document.getElementById('backgroundMusic')
+            };
+            
+            // Đặt volume mặc định
+            for (const key in audioElements) {
+                if (audioElements[key]) {
+                    audioElements[key].volume = getVolumeSetting(key);
+                }
+            }
+            
+            // Khôi phục cài đặt âm thanh từ localStorage
+            const savedSoundSetting = localStorage.getItem('spaceWarSoundEnabled');
+            if (savedSoundSetting !== null) {
+                soundEnabled = savedSoundSetting === 'true';
+            }
+            updateSoundButton();
+            
+            // Tự động phát nhạc nền sau khi tương tác người dùng
+            document.addEventListener('click', function initBackgroundMusic() {
+                if (soundEnabled && audioElements.background) {
+                    audioElements.background.play().catch(e => {
+                        console.log("Không thể phát nhạc nền:", e);
+                    });
+                }
+                document.removeEventListener('click', initBackgroundMusic);
+            });
+            
+            // Thêm sự kiện để bắt đầu âm thanh khi game bắt đầu
+            startBtn.addEventListener('click', function() {
+                if (soundEnabled && audioElements.background) {
+                    setTimeout(() => {
+                        audioElements.background.play().catch(e => {
+                            console.log("Không thể phát nhạc nền:", e);
+                        });
+                    }, 500);
+                }
+            });
+            
+            // Tương tự cho nút tiếp tục
+            continueBtn.addEventListener('click', function() {
+                if (soundEnabled && audioElements.background) {
+                    setTimeout(() => {
+                        audioElements.background.play().catch(e => {
+                            console.log("Không thể phát nhạc nền:", e);
+                        });
+                    }, 500);
+                }
+            });
+            
+            function getVolumeSetting(soundType) {
+                const settings = {
+                    background: 0.3,
+                    shoot: 0.2,
+                    enemyShoot: 0.15,
+                    bossShoot: 0.25,
+                    explosion: 0.2,
+                    powerup: 0.3,
+                    hit: 0.15,
+                    levelComplete: 0.4,
+                    gameOver: 0.4
+                };
+                return settings[soundType] || 0.5;
+            }
+        }
+        
+        function playSound(soundName, options = {}) {
+            if (!soundEnabled || !audioElements[soundName]) return;
+            
+            try {
+                const audio = audioElements[soundName];
+                
+                // Clone audio element để có thể phát nhiều âm thanh cùng lúc
+                const audioClone = audio.cloneNode();
+                audioClone.volume = options.volume !== undefined ? options.volume : audio.volume;
+                
+                // Reset và phát
+                audioClone.currentTime = 0;
+                audioClone.play().catch(e => {
+                    // Nếu clone không hoạt động, thử phát bản gốc
+                    if (audio.paused) {
+                        audio.currentTime = 0;
+                        audio.play().catch(e => {
+                            console.log(`Không thể phát âm thanh ${soundName}:`, e);
+                        });
+                    }
+                });
+                
+                // Tự động xóa audio clone sau khi phát xong
+                audioClone.addEventListener('ended', function() {
+                    audioClone.remove();
+                });
+            } catch (e) {
+                console.log(`Lỗi phát âm thanh ${soundName}:`, e);
+            }
+        }
+        
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            
+            if (!soundEnabled) {
+                // Tắt tất cả âm thanh
+                for (const key in audioElements) {
+                    if (audioElements[key]) {
+                        audioElements[key].pause();
+                        audioElements[key].currentTime = 0;
+                    }
+                }
+            } else {
+                // Bật lại nhạc nền nếu game đang chạy
+                if (game.running && audioElements.background) {
+                    audioElements.background.play().catch(e => {
+                        console.log("Không thể phát nhạc nền:", e);
+                    });
+                }
+            }
+            
+            // Cập nhật UI
+            updateSoundButton();
+            
+            // Lưu cài đặt
+            localStorage.setItem('spaceWarSoundEnabled', soundEnabled);
+            return soundEnabled;
+        }
+        
+        function updateSoundButton() {
+            if (soundToggleBtn) {
+                soundToggleBtn.innerHTML = soundEnabled ? 
+                    '<i class="fas fa-volume-up"></i>' : 
+                    '<i class="fas fa-volume-mute"></i>';
+            }
+        }
+        
+        // ========== HÀM ĐIỀU CHỈNH KÍCH THƯỚC ==========
+        
+        function resizeCanvas() {
+            const container = document.querySelector('.game-container');
+            const containerWidth = container.clientWidth;
+            
+            const maxWidth = 500;
+            const actualWidth = Math.min(containerWidth - 20, maxWidth);
+            
+            const height = Math.floor(actualWidth * 0.9);
+            
+            canvas.width = actualWidth;
+            canvas.height = height;
+            
+            if (game.running && game.player) {
+                game.player.x = canvas.width / 2;
+                game.player.y = canvas.height - 80;
+            }
+        }
+        
+        // ========== HỆ THỐNG LƯU GAME ==========
+        
+        function saveGame() {
+            try {
+                const saveData = {
+                    score: game.score,
+                    level: game.level,
+                    health: game.player.health,
+                    highScore: game.highScore,
+                    playerStats: {
+                        damage: game.player.damage,
+                        speed: game.player.speed,
+                        boostSpeed: game.player.boostSpeed,
+                        spreadShot: game.player.spreadShot,
+                        spreadShotEndTime: game.player.spreadShotEndTime
+                    },
+                    timestamp: Date.now(),
+                    version: '1.1'
+                };
+                
+                localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+                game.lastSaveTime = Date.now();
+                
+                saveStatus.textContent = 'Đã lưu game ✓';
+                saveStatus.style.color = '#00ff88';
+                
+                setTimeout(() => {
+                    saveStatus.textContent = '';
+                }, 2000);
+                
+                return true;
+            } catch (e) {
+                console.error('Failed to save game:', e);
+                saveStatus.textContent = 'Lỗi lưu game!';
+                saveStatus.style.color = '#ff0000';
+                return false;
+            }
+        }
+        
+        function loadGame() {
+            try {
+                const savedData = localStorage.getItem(SAVE_KEY);
+                if (!savedData) {
+                    return null;
+                }
+                
+                const saveData = JSON.parse(savedData);
+                
+                if (!saveData.version || !saveData.timestamp) {
+                    return null;
+                }
+                
+                const now = Date.now();
+                const sevenDays = 7 * 24 * 60 * 60 * 1000;
+                
+                if (now - saveData.timestamp > sevenDays) {
+                    deleteSave();
+                    return null;
+                }
+                
+                if (saveData.health <= 0) {
+                    deleteSave();
+                    return null;
+                }
+                
+                return saveData;
+            } catch (e) {
+                console.error('Failed to load game:', e);
+                return null;
+            }
+        }
+        
+        function deleteSave() {
+            localStorage.removeItem(SAVE_KEY);
+            game.hasValidSave = false;
+        }
+        
+        function checkForValidSave() {
+            const savedData = loadGame();
+            game.hasValidSave = !!(savedData && savedData.health > 0);
+            return game.hasValidSave;
+        }
+        
+        function restoreGameFromSave() {
+            const savedData = loadGame();
+            if (!savedData) return false;
+            
+            try {
+                game.score = savedData.score || 0;
+                game.level = savedData.level || 1;
+                game.player.health = savedData.health || 100;
+                game.highScore = savedData.highScore || 0;
+                
+                if (savedData.playerStats) {
+                    game.player.damage = savedData.playerStats.damage || 15;
+                    game.player.speed = savedData.playerStats.speed || 5;
+                    game.player.boostSpeed = savedData.playerStats.boostSpeed || 8;
+                    game.player.spreadShot = savedData.playerStats.spreadShot || false;
+                    game.player.spreadShotEndTime = savedData.playerStats.spreadShotEndTime || 0;
+                    
+                    if (game.player.spreadShotEndTime > Date.now()) {
+                        game.player.spreadShot = true;
+                    } else {
+                        game.player.spreadShot = false;
+                        game.player.spreadShotEndTime = 0;
+                    }
+                }
+                
+                highScoreElement.textContent = game.highScore;
+                highScoreDisplay.textContent = game.highScore;
+                
+                return true;
+            } catch (e) {
+                console.error('Failed to restore game:', e);
+                return false;
+            }
+        }
+        
+        // ========== HÀM KHỞI TẠO GAME ==========
+        
+        highScoreElement.textContent = game.highScore;
+        highScoreDisplay.textContent = game.highScore;
+        
+        function createStars() {
+            game.stars = [];
+            const starCount = Math.floor((canvas.width * canvas.height) / 3500);
+            
+            for (let i = 0; i < starCount; i++) {
+                const size = Math.random() * 2 + 1;
+                game.stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: size,
+                    speed: size * 0.3,
+                    brightness: Math.random() * 0.7 + 0.3
+                });
+            }
+        }
+        
+        function initGame() {
+            deleteSave();
+            
+            game.running = true;
+            game.score = 0;
+            game.level = 1;
+            game.player.health = game.player.maxHealth;
+            game.player.damage = 15;
+            game.player.speed = 5;
+            game.player.boostSpeed = 8;
+            game.player.x = canvas.width / 2;
+            game.player.y = canvas.height - 80;
+            game.player.bullets = [];
+            game.player.activePowerups = [];
+            game.player.shield = 0;
+            game.player.spreadShot = false;
+            game.player.spreadShotEndTime = 0;
+            game.enemies = [];
+            game.enemyCount = 0;
+            game.maxEnemies = 5;
+            game.particles = [];
+            game.powerups = [];
+            game.hitIndicators = [];
+            game.bossActive = false;
+            game.boss = null;
+            game.bossBullets = [];
+            game.enemyBullets = [];
+            game.warningActive = false;
+            game.warningTimer = 0;
+            game.targetLines = [];
+            game.bossShooting = false;
+            game.bossShotCount = 0;
+            
+            bossHealthContainer.style.display = 'none';
+            warningIndicator.style.display = 'none';
+            updatePowerupsList();
+            
+            createStars();
+            spawnEnemies();
+            updateUI();
+            
+            startScreen.style.display = 'none';
+            gameOverScreen.style.display = 'none';
+            levelCompleteScreen.style.display = 'none';
+            
+            if (game.animationId) {
+                cancelAnimationFrame(game.animationId);
+            }
+            game.lastTime = performance.now();
+            game.animationId = requestAnimationFrame(gameLoop);
+            
+            // Bật nhạc nền
+            if (soundEnabled && audioElements.background) {
+                setTimeout(() => {
+                    audioElements.background.currentTime = 0;
+                    audioElements.background.play().catch(e => {
+                        console.log("Không thể phát nhạc nền:", e);
+                    });
+                }, 500);
+            }
+        }
+        
+        function continueGame() {
+            if (!restoreGameFromSave()) {
+                alert('Không có dữ liệu game cũ để tiếp tục!');
+                return;
+            }
+            
+            game.running = true;
+            game.player.x = canvas.width / 2;
+            game.player.y = canvas.height - 80;
+            game.player.bullets = [];
+            game.player.activePowerups = [];
+            game.player.shield = 0;
+            game.enemies = [];
+            game.enemyCount = 0;
+            game.maxEnemies = 5 + (game.level - 1) * 2;
+            game.particles = [];
+            game.powerups = [];
+            game.hitIndicators = [];
+            game.bossActive = false;
+            game.boss = null;
+            game.bossBullets = [];
+            game.enemyBullets = [];
+            game.warningActive = false;
+            game.warningTimer = 0;
+            game.targetLines = [];
+            game.bossShooting = false;
+            game.bossShotCount = 0;
+            
+            bossHealthContainer.style.display = 'none';
+            warningIndicator.style.display = 'none';
+            updatePowerupsList();
+            
+            createStars();
+            spawnEnemies();
+            updateUI();
+            
+            startScreen.style.display = 'none';
+            gameOverScreen.style.display = 'none';
+            levelCompleteScreen.style.display = 'none';
+            
+            if (game.animationId) {
+                cancelAnimationFrame(game.animationId);
+            }
+            game.lastTime = performance.now();
+            game.animationId = requestAnimationFrame(gameLoop);
+            
+            // Bật nhạc nền
+            if (soundEnabled && audioElements.background) {
+                setTimeout(() => {
+                    audioElements.background.currentTime = 0;
+                    audioElements.background.play().catch(e => {
+                        console.log("Không thể phát nhạc nền:", e);
+                    });
+                }, 500);
+            }
+        }
+        
+        function spawnEnemies() {
+            game.enemies = [];
+            game.enemyCount = 0;
+            
+            if (game.level % 3 === 0) {
+                spawnBoss();
+                game.bossActive = true;
+                return;
+            }
+            
+            for (let i = 0; i < game.maxEnemies; i++) {
+                const type = Math.random() > 0.8 ? 'fast' : (Math.random() > 0.6 ? 'strong' : 'normal');
+                
+                let health, speed, color, width, height, points, canShoot, shootChance, shootDelay;
+                switch(type) {
+                    case 'fast':
+                        health = 40 + game.level * 5;
+                        speed = 3;
+                        color = '#ffaa00';
+                        width = 30;
+                        height = 46;
+                        points = 20;
+                        canShoot = true;
+                        shootChance = 0.05;
+                        shootDelay = 5000 + Math.random() * 5000;
+                        break;
+                    case 'strong':
+                        health = 100 + game.level * 8;
+                        speed = 1.2;
+                        color = '#ff4400';
+                        width = 46;
+                        height = 62;
+                        points = 30;
+                        canShoot = true;
+                        shootChance = 0.1;
+                        shootDelay = 5000 + Math.random() * 5000;
+                        break;
+                    default:
+                        health = 60 + game.level * 6;
+                        speed = 2;
+                        color = '#00cc88';
+                        width = 38;
+                        height = 54;
+                        points = 15;
+                        canShoot = Math.random() > 0.5;
+                        shootChance = 0.075;
+                        shootDelay = 5000 + Math.random() * 5000;
+                }
+                
+                const initialShotOffset = Math.random() * shootDelay;
+                
+                game.enemies.push({
+                    x: Math.random() * (canvas.width - 80) + 40,
+                    y: Math.random() * 150 + 40,
+                    width: width,
+                    height: height,
+                    health: health,
+                    maxHealth: health,
+                    speed: speed,
+                    color: color,
+                    points: points,
+                    type: type,
+                    shootTimer: 0,
+                    shootDelay: shootDelay,
+                    canShoot: canShoot,
+                    shootChance: shootChance,
+                    lastShot: Date.now() - initialShotOffset
+                });
+                game.enemyCount++;
+            }
+            
+            updateEnemiesUI();
+        }
+        
+        function spawnBoss() {
+            game.bossActive = true;
+            game.boss = {
+                x: canvas.width / 2,
+                y: 120,
+                width: 150,
+                height: 120,
+                health: 600 + (game.level * 100),
+                maxHealth: 600 + (game.level * 100),
+                speed: 1,
+                color: '#ff00ff',
+                points: 100 * game.level,
+                phase: 1,
+                attackTimer: 0,
+                attackDelay: 3000,
+                lastShot: 0,
+                shotDelay: 500,
+                aimingTime: 1000,
+                accuracy: 0.8 + (game.level * 0.05)
+            };
+            
+            bossHealthContainer.style.display = 'block';
+            updateBossHealth();
+        }
+        
+        // ========== POWER-UP MỚI: ĐẠN NHIỀU TIA ==========
+        
+        function shootSpreadBullet() {
+            const p = game.player;
+            
+            // Phát âm thanh bắn đạn
+            playSound('shoot');
+            
+            if (p.spreadShot) {
+                const angles = [];
+                const totalAngle = p.spreadAngle * Math.PI / 180;
+                
+                if (p.spreadShotCount === 3) {
+                    angles.push(0);
+                    angles.push(-totalAngle / 3);
+                    angles.push(totalAngle / 3);
+                } else if (p.spreadShotCount === 5) {
+                    angles.push(0);
+                    angles.push(-totalAngle / 4);
+                    angles.push(totalAngle / 4);
+                    angles.push(-totalAngle / 2);
+                    angles.push(totalAngle / 2);
+                } else {
+                    angles.push(0);
+                    angles.push(-totalAngle / 3);
+                    angles.push(totalAngle / 3);
+                }
+                
+                for (const angle of angles) {
+                    game.player.bullets.push({
+                        x: p.x,
+                        y: p.y - p.height/2,
+                        width: 6,
+                        height: 20,
+                        speed: 10,
+                        color: '#ff00ff',
+                        damage: p.damage * 0.8,
+                        speedX: Math.sin(angle) * 2,
+                        speedY: -Math.cos(angle) * 10
+                    });
+                }
+                
+                createParticleEffect(p.x, p.y - p.height/2, 8, '#ff00ff');
+                
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => {
+                        createParticleEffect(
+                            p.x + (Math.random() - 0.5) * 30,
+                            p.y - p.height/2 + (Math.random() - 0.5) * 20,
+                            2,
+                            '#ff00ff'
+                        );
+                    }, i * 50);
+                }
+            } else {
+                game.player.bullets.push({
+                    x: p.x,
+                    y: p.y - p.height/2,
+                    width: 8,
+                    height: 20,
+                    speed: 12,
+                    color: '#ffff00',
+                    damage: p.damage,
+                    speedX: 0,
+                    speedY: 0
+                });
+                
+                createParticleEffect(p.x, p.y - p.height/2, 4, '#ffff00');
+            }
+        }
+        
+        // ========== KẺ THÙ BIẾT BẮN ==========
+        
+        function enemyShoot(enemy) {
+            const currentTime = Date.now();
+            
+            if (currentTime - enemy.lastShot > enemy.shootDelay) {
+                if (Math.random() < enemy.shootChance) {
+                    // Phát âm thanh kẻ thù bắn
+                    playSound('enemyShoot');
+                    
+                    game.enemyBullets.push({
+                        x: enemy.x,
+                        y: enemy.y + enemy.height/2,
+                        width: 8,
+                        height: 14,
+                        speed: 4 + (game.level * 0.2),
+                        color: '#ffff00',
+                        glowColor: '#ff3300',
+                        damage: 10 + (game.level * 2),
+                        fromBoss: false
+                    });
+                    
+                    createParticleEffect(enemy.x, enemy.y + enemy.height/2, 8, '#ffff00');
+                    for (let i = 0; i < 3; i++) {
+                        setTimeout(() => {
+                            createParticleEffect(
+                                enemy.x,
+                                enemy.y + enemy.height/2,
+                                4,
+                                ['#ffff00', '#ff8800', '#ffffff'][i]
+                            );
+                        }, i * 50);
+                    }
+                    
+                    enemy.lastShot = currentTime;
+                    enemy.shootDelay = 3000 + Math.random() * 8000;
+                }
+            }
+        }
+        
+        function drawEnemyBullets() {
+            for (let bullet of game.enemyBullets) {
+                const bulletSize = bullet.width * 1.2;
+                
+                const gradient = ctx.createRadialGradient(
+                    bullet.x, bullet.y, 0,
+                    bullet.x, bullet.y, bulletSize
+                );
+                gradient.addColorStop(0, '#ffffff');
+                gradient.addColorStop(0.3, '#ffff00');
+                gradient.addColorStop(0.6, '#ff6600');
+                gradient.addColorStop(1, '#ff0000');
+                
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(bullet.x, bullet.y, bulletSize, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#ff0000';
+                ctx.beginPath();
+                ctx.arc(bullet.x, bullet.y, bulletSize, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                
+                ctx.fillStyle = 'rgba(255, 255, 100, 0.9)';
+                ctx.beginPath();
+                ctx.ellipse(bullet.x, bullet.y - bullet.height/1.5, bullet.width/2, bullet.height/1.2, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.strokeStyle = '#ffff00';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(bullet.x, bullet.y, bulletSize, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+        
+        function updateEnemyBullets() {
+            for (let i = game.enemyBullets.length - 1; i >= 0; i--) {
+                const bullet = game.enemyBullets[i];
+                bullet.y += bullet.speed;
+                
+                const dx = bullet.x - game.player.x;
+                const dy = bullet.y - game.player.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const collisionDistance = (bullet.width/2) + (game.player.width/2);
+                
+                if (distance < collisionDistance) {
+                    if (game.player.shield > 0) {
+                        game.player.shield -= bullet.damage;
+                        createHitIndicator(game.player.x, game.player.y, `KHIÊN -${bullet.damage}`, '#00aaff');
+                        
+                        if (game.player.shield <= 0) {
+                            game.player.shield = 0;
+                            createHitIndicator(game.player.x, game.player.y, `KHIÊN VỠ!`, '#ff0000');
+                        }
+                    } else {
+                        game.player.health -= bullet.damage;
+                        createHitIndicator(game.player.x, game.player.y, `-${bullet.damage}`, '#ff0000');
+                        
+                        if (game.player.health <= 0) {
+                            game.player.health = 0;
+                            gameOver();
+                        }
+                    }
+                    
+                    game.enemyBullets.splice(i, 1);
+                    createParticleEffect(bullet.x, bullet.y, 10, bullet.color);
+                    updateUI();
+                    continue;
+                }
+                
+                if (bullet.y > canvas.height + 50 || bullet.y < -50) {
+                    game.enemyBullets.splice(i, 1);
+                }
+            }
+        }
+        
+        // ========== CÁC HÀM VẼ CƠ BẢN ==========
+        
+        function drawPlayer() {
+            const p = game.player;
+            
+            ctx.save();
+            
+            if (p.shield > 0) {
+                ctx.strokeStyle = '#00aaff';
+                ctx.lineWidth = 2;
+                ctx.globalAlpha = 0.5;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.width/2 + 8, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.globalAlpha = 1.0;
+            }
+            
+            if (p.spreadShot) {
+                const pulse = Math.sin(Date.now() / 200) * 0.3 + 0.7;
+                ctx.strokeStyle = `rgba(255, 0, 255, ${pulse})`;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.width/2 + 15, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y, p.width/3, p.height/2.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y - p.height/3, p.width/4, p.height/4, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            const cockpitGradient = ctx.createRadialGradient(p.x, p.y - p.height/3, 4, p.x, p.y - p.height/3, p.width/8);
+            cockpitGradient.addColorStop(0, '#ffffff');
+            cockpitGradient.addColorStop(0.7, '#88ddff');
+            cockpitGradient.addColorStop(1, '#00aaff');
+            ctx.fillStyle = cockpitGradient;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y - p.height/3, p.width/8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.moveTo(p.x - p.width/3, p.y + p.height/6);
+            ctx.lineTo(p.x - p.width/2, p.y + p.height/3);
+            ctx.lineTo(p.x - p.width/3, p.y + p.height/3);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.moveTo(p.x + p.width/3, p.y + p.height/6);
+            ctx.lineTo(p.x + p.width/2, p.y + p.height/3);
+            ctx.lineTo(p.x + p.width/3, p.y + p.height/3);
+            ctx.closePath();
+            ctx.fill();
+            
+            const engineColor = p.isBoosting ? '#ffff00' : '#ff6600';
+            ctx.fillStyle = engineColor;
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y + p.height/2.5, p.width/6, p.height/8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.ellipse(p.x - p.width/4, p.y + p.height/4, p.width/10, p.height/12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.ellipse(p.x + p.width/4, p.y + p.height/4, p.width/10, p.height/12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            if (p.isBoosting) {
+                ctx.fillStyle = '#ff9900';
+                ctx.beginPath();
+                ctx.ellipse(p.x, p.y + p.height/2, p.width/4, p.height/10, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.ellipse(p.x - p.width/4, p.y + p.height/3, p.width/8, p.height/15, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.ellipse(p.x + p.width/4, p.y + p.height/3, p.width/8, p.height/15, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                if (Math.random() > 0.5) {
+                    game.particles.push({
+                        x: p.x + (Math.random() - 0.5) * p.width/2,
+                        y: p.y + p.height/2,
+                        size: Math.random() * 6 + 3,
+                        color: `rgb(255, ${Math.floor(Math.random() * 150 + 100)}, 0)`,
+                        speedX: (Math.random() - 0.5) * 3,
+                        speedY: Math.random() * 4 + 3,
+                        life: 1.0
+                    });
+                }
+            }
+            
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            
+            ctx.restore();
+        }
+        
+        function drawEnemy(enemy) {
+            ctx.save();
+            
+            const currentTime = Date.now();
+            if (enemy.canShoot && currentTime - enemy.lastShot > enemy.shootDelay - 500) {
+                const pulse = Math.sin(Date.now() / 100) * 0.3 + 0.7;
+                ctx.strokeStyle = `rgba(255, 100, 100, ${pulse})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(enemy.x, enemy.y, enemy.width/2 + 5, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            
+            ctx.fillStyle = enemy.color;
+            
+            ctx.beginPath();
+            ctx.moveTo(enemy.x, enemy.y - enemy.height/3);
+            ctx.lineTo(enemy.x - enemy.width/2, enemy.y + enemy.height/4);
+            ctx.lineTo(enemy.x - enemy.width/4, enemy.y + enemy.height/3);
+            ctx.lineTo(enemy.x + enemy.width/4, enemy.y + enemy.height/3);
+            ctx.lineTo(enemy.x + enemy.width/2, enemy.y + enemy.height/4);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.ellipse(enemy.x, enemy.y - enemy.height/3, enemy.width/4, enemy.height/5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(enemy.x - enemy.width/6, enemy.y - enemy.height/3.5, enemy.width/12, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.arc(enemy.x + enemy.width/6, enemy.y - enemy.height/3.5, enemy.width/12, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#ff0000';
+            ctx.beginPath();
+            ctx.arc(enemy.x - enemy.width/6, enemy.y - enemy.height/3.5, enemy.width/20, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.arc(enemy.x + enemy.width/6, enemy.y - enemy.height/3.5, enemy.width/20, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#ff3300';
+            ctx.beginPath();
+            ctx.ellipse(enemy.x - enemy.width/4, enemy.y + enemy.height/3, enemy.width/8, enemy.height/12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.ellipse(enemy.x + enemy.width/4, enemy.y + enemy.height/3, enemy.width/8, enemy.height/12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = enemy.color;
+            ctx.beginPath();
+            ctx.moveTo(enemy.x - enemy.width/2, enemy.y + enemy.height/4);
+            ctx.lineTo(enemy.x - enemy.width/2.5, enemy.y + enemy.height/3);
+            ctx.lineTo(enemy.x - enemy.width/3, enemy.y + enemy.height/4);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.moveTo(enemy.x + enemy.width/2, enemy.y + enemy.height/4);
+            ctx.lineTo(enemy.x + enemy.width/2.5, enemy.y + enemy.height/3);
+            ctx.lineTo(enemy.x + enemy.width/3, enemy.y + enemy.height/4);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            
+            ctx.restore();
+        }
+        
+        function drawBoss() {
+            if (!game.bossActive || !game.boss) return;
+            
+            const boss = game.boss;
+            ctx.save();
+            
+            let pulse = Math.sin(Date.now() / 200) * 0.3 + 0.7;
+            if (game.warningActive) {
+                pulse = Math.sin(Date.now() / 100) * 0.5 + 0.5;
+            }
+            
+            const bossColor = `rgba(${parseInt(boss.color.slice(1,3), 16)}, ${parseInt(boss.color.slice(3,5), 16)}, ${parseInt(boss.color.slice(5,7), 16)}, ${pulse})`;
+            
+            ctx.fillStyle = bossColor;
+            
+            ctx.beginPath();
+            ctx.ellipse(boss.x, boss.y, boss.width/3, boss.height/3, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.moveTo(boss.x, boss.y - boss.height/3);
+            ctx.lineTo(boss.x - boss.width/4, boss.y - boss.height/5);
+            ctx.lineTo(boss.x + boss.width/4, boss.y - boss.height/5);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.moveTo(boss.x - boss.width/3, boss.y - boss.height/8);
+            ctx.lineTo(boss.x - boss.width/2, boss.y - boss.height/4);
+            ctx.lineTo(boss.x - boss.width/2.5, boss.y + boss.height/4);
+            ctx.lineTo(boss.x - boss.width/4, boss.y + boss.height/6);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.moveTo(boss.x + boss.width/3, boss.y - boss.height/8);
+            ctx.lineTo(boss.x + boss.width/2, boss.y - boss.height/4);
+            ctx.lineTo(boss.x + boss.width/2.5, boss.y + boss.height/4);
+            ctx.lineTo(boss.x + boss.width/4, boss.y + boss.height/6);
+            ctx.closePath();
+            ctx.fill();
+            
+            const eyeBrightness = game.warningActive ? 1.0 : 0.7;
+            ctx.fillStyle = `rgba(255, 255, 255, ${eyeBrightness})`;
+            ctx.beginPath();
+            ctx.arc(boss.x - boss.width/6, boss.y - boss.height/8, boss.width/10, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.arc(boss.x + boss.width/6, boss.y - boss.height/8, boss.width/10, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#ff0000';
+            ctx.beginPath();
+            ctx.arc(boss.x - boss.width/6, boss.y - boss.height/8, boss.width/15, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.arc(boss.x + boss.width/6, boss.y - boss.height/8, boss.width/15, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = game.warningActive ? '#ffff00' : '#ff3300';
+            ctx.beginPath();
+            ctx.ellipse(boss.x, boss.y + boss.height/8, boss.width/8, boss.height/12, 0, 0, Math.PI);
+            ctx.fill();
+            
+            const engineCount = 4;
+            for (let i = 0; i < engineCount; i++) {
+                const engineX = boss.x - boss.width/3 + (i * boss.width/6);
+                ctx.fillStyle = i % 2 === 0 ? '#ffff00' : '#ff6600';
+                ctx.beginPath();
+                ctx.ellipse(engineX, boss.y + boss.height/3, boss.width/12, boss.height/15, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#ff9900';
+                ctx.beginPath();
+                ctx.ellipse(engineX, boss.y + boss.height/2.5, boss.width/15, boss.height/20, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            ctx.strokeStyle = game.warningActive ? '#ffff00' : (Math.sin(Date.now() / 200) > 0 ? '#ffffff' : '#ff0000');
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            
+            ctx.restore();
+        }
+        
+        function drawBossBullets() {
+            for (let bullet of game.bossBullets) {
+                const bulletSize = bullet.width * 1.3;
+                
+                const gradient = ctx.createRadialGradient(
+                    bullet.x, bullet.y, 0,
+                    bullet.x, bullet.y, bulletSize
+                );
+                gradient.addColorStop(0, '#ffffff');
+                gradient.addColorStop(0.4, '#ff00ff');
+                gradient.addColorStop(0.8, '#ff0066');
+                gradient.addColorStop(1, 'transparent');
+                
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(bullet.x, bullet.y, bulletSize, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = '#ff00ff';
+                ctx.beginPath();
+                ctx.arc(bullet.x, bullet.y, bulletSize/2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(bullet.x, bullet.y, bulletSize, 0, Math.PI * 2);
+                ctx.stroke();
+                
+                ctx.strokeStyle = '#ffff00';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(bullet.x, bullet.y, bulletSize/2, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+        
+        function drawTargetLines() {
+            for (let line of game.targetLines) {
+                const currentTime = Date.now();
+                const timePassed = currentTime - line.startTime;
+                const progress = Math.min(1, timePassed / line.duration);
+                
+                const alpha = 0.3 + 0.7 * Math.sin(progress * Math.PI * 10);
+                
+                ctx.save();
+                ctx.strokeStyle = `rgba(255, 0, 0, ${alpha})`;
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(line.startX, line.startY);
+                ctx.lineTo(line.endX, line.endY);
+                ctx.stroke();
+                
+                ctx.fillStyle = `rgba(255, 0, 0, ${alpha * 0.5})`;
+                ctx.beginPath();
+                ctx.arc(line.endX, line.endY, 12, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.strokeStyle = `rgba(255, 255, 0, ${alpha})`;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(line.endX, line.endY, 12, 0, Math.PI * 2);
+                ctx.stroke();
+                
+                ctx.restore();
+            }
+        }
+        
+        function drawEnemies() {
+            for (let enemy of game.enemies) {
+                const healthPercent = enemy.health / enemy.maxHealth;
+                ctx.fillStyle = '#330000';
+                ctx.fillRect(enemy.x - enemy.width/2, enemy.y - enemy.height/2 - 15, enemy.width, 6);
+                ctx.fillStyle = healthPercent > 0.5 ? '#00ff00' : (healthPercent > 0.25 ? '#ffff00' : '#ff0000');
+                ctx.fillRect(enemy.x - enemy.width/2, enemy.y - enemy.height/2 - 15, enemy.width * healthPercent, 6);
+                
+                drawEnemy(enemy);
+            }
+        }
+        
+        function drawBullets() {
+            for (let bullet of game.player.bullets) {
+                const gradient = ctx.createRadialGradient(
+                    bullet.x, bullet.y, 0,
+                    bullet.x, bullet.y, bullet.width/2
+                );
+                gradient.addColorStop(0, '#ffffff');
+                gradient.addColorStop(0.5, bullet.color);
+                gradient.addColorStop(1, 'transparent');
+                
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(bullet.x, bullet.y, bullet.width/2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                const trailColor = bullet.color === '#ff00ff' ? 'rgba(255, 0, 255, 0.7)' : 'rgba(255, 200, 0, 0.7)';
+                ctx.fillStyle = trailColor;
+                ctx.beginPath();
+                ctx.ellipse(bullet.x, bullet.y + bullet.height/2, bullet.width/3, bullet.height/2, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        function drawStars() {
+            for (let star of game.stars) {
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.brightness})`;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                star.y += star.speed;
+                if (star.y > canvas.height) {
+                    star.y = 0;
+                    star.x = Math.random() * canvas.width;
+                }
+            }
+        }
+        
+        function drawParticles() {
+            for (let i = game.particles.length - 1; i >= 0; i--) {
+                const p = game.particles[i];
+                
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                p.x += p.speedX;
+                p.y += p.speedY;
+                p.life -= 0.02;
+                
+                if (p.life <= 0) {
+                    game.particles.splice(i, 1);
+                }
+            }
+            ctx.globalAlpha = 1.0;
+        }
+        
+        function drawHitIndicators() {
+            for (let i = game.hitIndicators.length - 1; i >= 0; i--) {
+                const indicator = game.hitIndicators[i];
+                
+                ctx.globalAlpha = indicator.life;
+                ctx.fillStyle = indicator.color;
+                ctx.font = 'bold 22px Orbitron';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(indicator.text, indicator.x, indicator.y);
+                
+                indicator.y -= 1.5;
+                indicator.life -= 0.02;
+                
+                if (indicator.life <= 0) {
+                    game.hitIndicators.splice(i, 1);
+                }
+            }
+            ctx.globalAlpha = 1.0;
+        }
+        
+        function drawPowerups() {
+            for (let powerup of game.powerups) {
+                const pulse = Math.sin(Date.now() / 300) * 0.3 + 0.7;
+                
+                ctx.save();
+                
+                ctx.fillStyle = powerup.color.replace(')', `, ${pulse})`).replace('rgb', 'rgba');
+                ctx.beginPath();
+                ctx.arc(powerup.x, powerup.y, powerup.size * 1.5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = powerup.color;
+                ctx.beginPath();
+                ctx.arc(powerup.x, powerup.y, powerup.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(powerup.symbol, powerup.x, powerup.y);
+                
+                ctx.restore();
+            }
+        }
+        
+        // ========== CẬP NHẬT LOGIC GAME ==========
+        
+        function updatePlayer() {
+            const p = game.player;
+            
+            let speed = p.isBoosting ? p.boostSpeed : p.speed;
+            
+            if (game.keys['ArrowLeft'] || game.keys['a'] || game.keys['A']) {
+                p.x -= speed;
+            }
+            if (game.keys['ArrowRight'] || game.keys['d'] || game.keys['D']) {
+                p.x += speed;
+            }
+            if (game.keys['ArrowUp'] || game.keys['w'] || game.keys['W']) {
+                p.y -= speed;
+            }
+            if (game.keys['ArrowDown'] || game.keys['s'] || game.keys['S']) {
+                p.y += speed;
+            }
+            
+            p.x = Math.max(p.width/2, Math.min(canvas.width - p.width/2, p.x));
+            p.y = Math.max(p.height/2, Math.min(canvas.height - p.height/2, p.y));
+            
+            if (p.spreadShot && Date.now() > p.spreadShotEndTime) {
+                p.spreadShot = false;
+                p.spreadShotEndTime = 0;
+                updatePowerupsList();
+            }
+            
+            const currentTime = performance.now();
+            if ((game.mouse.down || game.keys[' ']) && currentTime - p.lastShot > p.shootDelay) {
+                shootSpreadBullet();
+                p.lastShot = currentTime;
+            }
+            
+            for (let i = p.bullets.length - 1; i >= 0; i--) {
+                const bullet = p.bullets[i];
+                bullet.y += (bullet.speedY !== 0 ? bullet.speedY : -bullet.speed);
+                bullet.x += bullet.speedX;
+                
+                if (bullet.y < 0 || bullet.y > canvas.height || 
+                    bullet.x < 0 || bullet.x > canvas.width) {
+                    p.bullets.splice(i, 1);
+                }
+            }
+            
+            updateActivePowerups();
+        }
+        
+        function updateEnemies(deltaTime) {
+            for (let i = game.enemies.length - 1; i >= 0; i--) {
+                const enemy = game.enemies[i];
+                
+                enemy.y += enemy.speed;
+                
+                if (Math.random() > 0.98) {
+                    enemy.speed = -enemy.speed * 0.8;
+                }
+                
+                if (enemy.y > canvas.height - 120) {
+                    enemy.y = canvas.height - 120;
+                    enemy.speed = -Math.abs(enemy.speed);
+                }
+                if (enemy.y < 40) {
+                    enemy.y = 40;
+                    enemy.speed = Math.abs(enemy.speed);
+                }
+                
+                enemy.x += (Math.random() - 0.5) * 1.5;
+                enemy.x = Math.max(enemy.width/2, Math.min(canvas.width - enemy.width/2, enemy.x));
+                
+                if (enemy.canShoot) {
+                    enemyShoot(enemy);
+                }
+                
+                for (let j = game.player.bullets.length - 1; j >= 0; j--) {
+                    const bullet = game.player.bullets[j];
+                    
+                    const dx = bullet.x - enemy.x;
+                    const dy = bullet.y - enemy.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    const collisionDistance = (bullet.width/2) + (enemy.width/2);
+                    
+                    if (distance < collisionDistance) {
+                        enemy.health -= bullet.damage;
+                        game.player.bullets.splice(j, 1);
+                        
+                        // Phát âm thanh trúng đạn
+                        playSound('hit', { volume: 0.1 });
+                        
+                        createHitIndicator(enemy.x, enemy.y, `-${bullet.damage}`, '#ffff00');
+                        createParticleEffect(bullet.x, bullet.y, 8, enemy.color);
+                        
+                        if (enemy.health <= 0) {
+                            game.score += enemy.points;
+                            game.enemies.splice(i, 1);
+                            game.enemyCount--;
+                            
+                            // Phát âm thanh nổ
+                            playSound('explosion', { volume: 0.15 });
+                            
+                            if (Math.random() > 0.7) {
+                                createPowerup(enemy.x, enemy.y);
+                            }
+                            
+                            createExplosionEffect(enemy.x, enemy.y, enemy.color);
+                            break;
+                        }
+                    }
+                }
+                
+                const playerDx = game.player.x - enemy.x;
+                const playerDy = game.player.y - enemy.y;
+                const playerDistance = Math.sqrt(playerDx * playerDx + playerDy * playerDy);
+                const playerCollisionDistance = (game.player.width/2) + (enemy.width/2);
+                
+                if (playerDistance < playerCollisionDistance) {
+                    game.player.health -= 12;
+                    enemy.health = 0;
+                    game.enemies.splice(i, 1);
+                    game.enemyCount--;
+                    
+                    // Phát âm thanh nổ
+                    playSound('explosion', { volume: 0.2 });
+                    
+                    createExplosionEffect(enemy.x, enemy.y, enemy.color);
+                    
+                    if (game.player.health <= 0) {
+                        game.player.health = 0;
+                        gameOver();
+                    }
+                    
+                    updateUI();
+                }
+            }
+            
+            updateEnemiesUI();
+            
+            if (game.enemyCount === 0 && game.running && !game.bossActive) {
+                levelComplete();
+            }
+        }
+        
+        function bossShoot() {
+            if (!game.bossActive || !game.boss) return;
+            
+            const boss = game.boss;
+            const currentTime = Date.now();
+            
+            if (!game.bossShooting && currentTime - boss.lastShot > boss.attackDelay) {
+                game.bossShooting = true;
+                game.bossShotCount = 0;
+                game.warningActive = true;
+                game.warningTimer = currentTime;
+                warningIndicator.style.display = 'block';
+                
+                scheduleBossShot();
+            }
+        }
+        
+        function scheduleBossShot() {
+            if (!game.bossActive || !game.boss) return;
+            
+            const boss = game.boss;
+            
+            createTargetLine();
+            
+            setTimeout(() => {
+                if (!game.bossActive || !game.boss) return;
+                
+                const dx = game.player.x - boss.x;
+                const dy = game.player.y - boss.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                const accuracyFactor = 1 - boss.accuracy;
+                const angleOffset = (Math.random() - 0.5) * Math.PI * accuracyFactor;
+                
+                const angle = Math.atan2(dy, dx) + angleOffset;
+                
+                // Phát âm thanh boss bắn
+                playSound('bossShoot');
+                
+                game.bossBullets.push({
+                    x: boss.x,
+                    y: boss.y + boss.height/8,
+                    width: 16,
+                    height: 16,
+                    speed: 4 + (game.level * 0.3),
+                    speedX: Math.cos(angle) * (4 + game.level * 0.3),
+                    speedY: Math.sin(angle) * (4 + game.level * 0.3),
+                    color: '#ff0000',
+                    damage: 20 + (game.level * 2)
+                });
+                
+                createParticleEffect(boss.x, boss.y + boss.height/8, 12, '#ff0000');
+                
+                game.bossShotCount++;
+                game.targetLines = [];
+                
+                if (game.bossShotCount < game.bossMaxShots) {
+                    setTimeout(() => {
+                        scheduleBossShot();
+                    }, boss.shotDelay);
+                } else {
+                    game.bossShooting = false;
+                    game.boss.lastShot = Date.now();
+                    game.warningActive = false;
+                    warningIndicator.style.display = 'none';
+                    
+                    const healthPercent = game.boss.health / game.boss.maxHealth;
+                    if (healthPercent < 0.5) {
+                        boss.attackDelay = 2500;
+                    }
+                    if (healthPercent < 0.25) {
+                        boss.attackDelay = 2000;
+                        game.bossMaxShots = 4;
+                    }
+                }
+                
+            }, boss.aimingTime);
+        }
+        
+        function createTargetLine() {
+            if (!game.bossActive || !game.boss) return;
+            
+            const boss = game.boss;
+            
+            let targetX = game.player.x;
+            let targetY = game.player.y;
+            
+            if (game.keys['ArrowLeft'] || game.keys['a'] || game.keys['A']) {
+                targetX -= game.player.speed * 15;
+            }
+            if (game.keys['ArrowRight'] || game.keys['d'] || game.keys['D']) {
+                targetX += game.player.speed * 15;
+            }
+            if (game.keys['ArrowUp'] || game.keys['w'] || game.keys['W']) {
+                targetY -= game.player.speed * 15;
+            }
+            if (game.keys['ArrowDown'] || game.keys['s'] || game.keys['S']) {
+                targetY += game.player.speed * 15;
+            }
+            
+            game.targetLines.push({
+                startX: boss.x,
+                startY: boss.y + boss.height/8,
+                endX: targetX,
+                endY: targetY,
+                startTime: Date.now(),
+                duration: boss.aimingTime
+            });
+        }
+        
+        function updateBossBullets() {
+            for (let i = game.bossBullets.length - 1; i >= 0; i--) {
+                const bullet = game.bossBullets[i];
+                
+                bullet.x += bullet.speedX;
+                bullet.y += bullet.speedY;
+                
+                const dx = bullet.x - game.player.x;
+                const dy = bullet.y - game.player.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const collisionDistance = (bullet.width/2) + (game.player.width/2);
+                
+                if (distance < collisionDistance) {
+                    if (game.player.shield > 0) {
+                        game.player.shield -= bullet.damage;
+                        createHitIndicator(game.player.x, game.player.y, `KHIÊN -${bullet.damage}`, '#00aaff');
+                        
+                        if (game.player.shield <= 0) {
+                            game.player.shield = 0;
+                            createHitIndicator(game.player.x, game.player.y, `KHIÊN VỠ!`, '#ff0000');
+                        }
+                    } else {
+                        game.player.health -= bullet.damage;
+                        createHitIndicator(game.player.x, game.player.y, `-${bullet.damage}`, '#ff0000');
+                        
+                        // Phát âm thanh bị trúng đạn
+                        playSound('hit');
+                        
+                        if (game.player.health <= 0) {
+                            game.player.health = 0;
+                            gameOver();
+                        }
+                    }
+                    
+                    game.bossBullets.splice(i, 1);
+                    createParticleEffect(bullet.x, bullet.y, 15, '#ff0000');
+                    updateUI();
+                    continue;
+                }
+                
+                if (bullet.y > canvas.height + 50 || bullet.y < -50 || 
+                    bullet.x < -50 || bullet.x > canvas.width + 50) {
+                    game.bossBullets.splice(i, 1);
+                }
+            }
+            
+            updateTargetLines();
+        }
+        
+        function updateTargetLines() {
+            const currentTime = Date.now();
+            for (let i = game.targetLines.length - 1; i >= 0; i--) {
+                const line = game.targetLines[i];
+                const timePassed = currentTime - line.startTime;
+                
+                if (timePassed > line.duration) {
+                    game.targetLines.splice(i, 1);
+                }
+            }
+        }
+        
+        function updateBoss(deltaTime) {
+            if (!game.bossActive || !game.boss) return;
+            
+            const boss = game.boss;
+            
+            boss.x += boss.speed;
+            if (boss.x > canvas.width - boss.width/2 || boss.x < boss.width/2) {
+                boss.speed = -boss.speed;
+            }
+            
+            bossShoot();
+            
+            for (let j = game.player.bullets.length - 1; j >= 0; j--) {
+                const bullet = game.player.bullets[j];
+                
+                const dx = bullet.x - boss.x;
+                const dy = bullet.y - boss.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const collisionDistance = (bullet.width/2) + (boss.width/2);
+                
+                if (distance < collisionDistance) {
+                    boss.health -= bullet.damage;
+                    game.player.bullets.splice(j, 1);
+                    
+                    // Phát âm thanh trúng đạn
+                    playSound('hit', { volume: 0.1 });
+                    
+                    createHitIndicator(boss.x, boss.y, `-${bullet.damage}`, '#ff0000');
+                    createParticleEffect(bullet.x, bullet.y, 12, boss.color);
+                    
+                    updateBossHealth();
+                    
+                    if (boss.health <= 0) {
+                        game.score += boss.points;
+                        game.bossActive = false;
+                        bossHealthContainer.style.display = 'none';
+                        warningIndicator.style.display = 'none';
+                        
+                        game.bossBullets = [];
+                        game.targetLines = [];
+                        
+                        // Phát âm thanh nổ lớn
+                        playSound('explosion', { volume: 0.3 });
+                        
+                        createExplosionEffect(boss.x, boss.y, boss.color);
+                        for (let k = 0; k < 3; k++) {
+                            setTimeout(() => {
+                                createExplosionEffect(
+                                    boss.x + (Math.random() - 0.5) * 80,
+                                    boss.y + (Math.random() - 0.5) * 80,
+                                    ['#ff00ff', '#ffff00', '#00ffff'][k]
+                                );
+                            }, k * 200);
+                        }
+                        
+                        setTimeout(() => {
+                            if (game.running) {
+                                levelComplete();
+                            }
+                        }, 1000);
+                    }
+                }
+            }
+            
+            const playerDx = game.player.x - boss.x;
+            const playerDy = game.player.y - boss.y;
+            const playerDistance = Math.sqrt(playerDx * playerDx + playerDy * playerDy);
+            const playerCollisionDistance = (game.player.width/2) + (boss.width/2);
+            
+            if (playerDistance < playerCollisionDistance) {
+                game.player.health -= 20;
+                
+                // Phát âm thanh nổ
+                playSound('explosion', { volume: 0.2 });
+                
+                createExplosionEffect(game.player.x, game.player.y, '#ff0000');
+                
+                if (game.player.health <= 0) {
+                    game.player.health = 0;
+                    gameOver();
+                }
+                
+                updateUI();
+            }
+        }
+        
+        // ========== POWER-UPS ==========
+        
+        function createHitIndicator(x, y, text, color) {
+            game.hitIndicators.push({
+                x: x,
+                y: y,
+                text: text,
+                color: color,
+                life: 1.0
+            });
+        }
+        
+        function createParticleEffect(x, y, count, color) {
+            for (let i = 0; i < count; i++) {
+                game.particles.push({
+                    x: x,
+                    y: y,
+                    size: Math.random() * 4 + 2,
+                    color: color,
+                    speedX: (Math.random() - 0.5) * 6,
+                    speedY: (Math.random() - 0.5) * 6,
+                    life: 1.0
+                });
+            }
+        }
+        
+        function createExplosionEffect(x, y, color) {
+            for (let i = 0; i < 20; i++) {
+                game.particles.push({
+                    x: x,
+                    y: y,
+                    size: Math.random() * 6 + 3,
+                    color: color,
+                    speedX: (Math.random() - 0.5) * 12,
+                    speedY: (Math.random() - 0.5) * 12,
+                    life: 1.0
+                });
+            }
+        }
+        
+        function createPowerup(x, y) {
+            let spreadChance = 0.5;
+            if (game.level >= 3) spreadChance = 0.40;
+            if (game.level >= 5) spreadChance = 0.50;
+            
+            const types = [
+                { symbol: '❤️', color: '#ff3366', type: 'health', value: 30, weight: 30 },
+                { symbol: '⚡', color: '#ffff00', type: 'speed', value: 1.5, duration: 15000, weight: 25 },
+                { symbol: '🔫', color: '#00ff00', type: 'damage', value: 8, duration: 20000, weight: 20 },
+                { symbol: '🛡️', color: '#00aaff', type: 'shield', value: 40, duration: 10000, weight: 15 },
+                { symbol: '🌟', color: '#ff00ff', type: 'spread', value: 1, duration: 15000, weight: Math.floor(30 * spreadChance) }
+            ];
+            
+            let totalWeight = 0;
+            for (const type of types) {
+                totalWeight += type.weight;
+            }
+            
+            let random = Math.random() * totalWeight;
+            let selectedPowerup = types[0];
+            
+            for (const type of types) {
+                if (random < type.weight) {
+                    selectedPowerup = type;
+                    break;
+                }
+                random -= type.weight;
+            }
+            
+            game.powerups.push({
+                x: x,
+                y: y,
+                size: 20,
+                symbol: selectedPowerup.symbol,
+                color: selectedPowerup.color,
+                type: selectedPowerup.type,
+                value: selectedPowerup.value,
+                duration: selectedPowerup.duration || 0,
+                collected: false
+            });
+        }
+        
+        function updatePowerups() {
+            for (let i = game.powerups.length - 1; i >= 0; i--) {
+                const powerup = game.powerups[i];
+                
+                powerup.y += 1.5;
+                
+                const dx = game.player.x - powerup.x;
+                const dy = game.player.y - powerup.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const collisionDistance = (game.player.width/2) + powerup.size;
+                
+                if (distance < collisionDistance && !powerup.collected) {
+                    applyPowerup(powerup);
+                    powerup.collected = true;
+                    game.powerups.splice(i, 1);
+                }
+                
+                if (powerup.y > canvas.height) {
+                    game.powerups.splice(i, 1);
+                }
+            }
+        }
+        
+        function applyPowerup(powerup) {
+            const powerupData = {
+                type: powerup.type,
+                value: powerup.value,
+                duration: powerup.duration,
+                endTime: Date.now() + powerup.duration
+            };
+            
+            game.player.activePowerups.push(powerupData);
+            
+            // Phát âm thanh nhặt powerup
+            playSound('powerup');
+            
+            switch(powerup.type) {
+                case 'health':
+                    game.player.health = Math.min(game.player.maxHealth, game.player.health + powerup.value);
+                    createHitIndicator(game.player.x, game.player.y, `+${powerup.value} MÁU`, '#00ff00');
+                    createParticleEffect(game.player.x, game.player.y, 15, '#ff3366');
+                    break;
+                case 'speed':
+                    game.player.speed += powerup.value;
+                    game.player.boostSpeed += powerup.value;
+                    createHitIndicator(game.player.x, game.player.y, `TĂNG TỐC`, '#ffff00');
+                    createParticleEffect(game.player.x, game.player.y, 15, '#ffff00');
+                    break;
+                case 'damage':
+                    game.player.damage += powerup.value;
+                    createHitIndicator(game.player.x, game.player.y, `+${powerup.value} SÁT THƯƠNG`, '#00ff00');
+                    createParticleEffect(game.player.x, game.player.y, 15, '#00ff00');
+                    break;
+                case 'shield':
+                    game.player.shield += powerup.value;
+                    createHitIndicator(game.player.x, game.player.y, `+${powerup.value} KHIÊN`, '#00aaff');
+                    createParticleEffect(game.player.x, game.player.y, 20, '#00aaff');
+                    break;
+                case 'spread':
+                    game.player.spreadShot = true;
+                    game.player.spreadShotEndTime = Date.now() + powerup.duration;
+                    createHitIndicator(game.player.x, game.player.y, `ĐẠN NHIỀU TIA!`, '#ff00ff');
+                    for (let i = 0; i < 30; i++) {
+                        setTimeout(() => {
+                            createParticleEffect(
+                                game.player.x + (Math.random() - 0.5) * 50,
+                                game.player.y + (Math.random() - 0.5) * 50,
+                                2,
+                                '#ff00ff'
+                            );
+                        }, i * 30);
+                    }
+                    break;
+            }
+            
+            updatePowerupsList();
+            updateUI();
+        }
+        
+        function updateActivePowerups() {
+            const now = Date.now();
+            for (let i = game.player.activePowerups.length - 1; i >= 0; i--) {
+                const powerup = game.player.activePowerups[i];
+                
+                if (now >= powerup.endTime) {
+                    switch(powerup.type) {
+                        case 'speed':
+                            game.player.speed -= powerup.value;
+                            game.player.boostSpeed -= powerup.value;
+                            break;
+                        case 'damage':
+                            game.player.damage -= powerup.value;
+                            break;
+                        case 'shield':
+                            game.player.shield -= powerup.value;
+                            if (game.player.shield < 0) game.player.shield = 0;
+                            break;
+                        case 'spread':
+                            game.player.spreadShot = false;
+                            game.player.spreadShotEndTime = 0;
+                            break;
+                    }
+                    game.player.activePowerups.splice(i, 1);
+                    updatePowerupsList();
+                }
+            }
+        }
+        
+        function updatePowerupsList() {
+            powerupsList.innerHTML = '';
+            
+            if (game.player.activePowerups.length === 0) {
+                powerupsList.innerHTML = '<div class="powerup-placeholder" style="color: #888; text-align: center; padding: 15px;">Chưa có power-up nào</div>';
+                return;
+            }
+            
+            game.player.activePowerups.forEach((powerup, index) => {
+                const powerupElement = document.createElement('div');
+                powerupElement.className = 'powerup';
+                
+                let icon = '⚡';
+                let name = 'Tăng tốc';
+                let color = '#ffff00';
+                
+                switch(powerup.type) {
+                    case 'health':
+                        icon = '❤️';
+                        name = 'Hồi máu';
+                        color = '#ff3366';
+                        break;
+                    case 'damage':
+                        icon = '🔫';
+                        name = 'Tăng sát thương';
+                        color = '#00ff00';
+                        break;
+                    case 'shield':
+                        icon = '🛡️';
+                        name = 'Khiên bảo vệ';
+                        color = '#00aaff';
+                        break;
+                    case 'spread':
+                        icon = '🌟';
+                        name = 'Đạn nhiều tia';
+                        color = '#ff00ff';
+                        break;
+                }
+                
+                const timeLeft = Math.max(0, Math.ceil((powerup.endTime - Date.now()) / 1000));
+                
+                powerupElement.innerHTML = `
+                    <div class="powerup-icon">${icon}</div>
+                    <div class="powerup-info">
+                        <div class="powerup-name">${name}</div>
+                        <div class="powerup-timer">${timeLeft}s</div>
+                    </div>
+                `;
+                
+                powerupsList.appendChild(powerupElement);
+            });
+        }
+        
+        // ========== UI VÀ GAME STATES ==========
+        
+        function updateUI() {
+            scoreElement.textContent = game.score;
+            healthElement.textContent = game.player.health;
+            healthBar.style.width = `${(game.player.health / game.player.maxHealth) * 100}%`;
+            levelElement.textContent = game.level;
+        }
+        
+        function updateEnemiesUI() {
+            enemiesElement.textContent = `${game.enemyCount}/${game.maxEnemies}`;
+        }
+        
+        function updateBossHealth() {
+            if (game.boss) {
+                const percent = (game.boss.health / game.boss.maxHealth) * 100;
+                bossHealthBar.style.width = `${percent}%`;
+            }
+        }
+        
+        function levelComplete() {
+            game.running = false;
+            
+            if (game.player.health > 0) {
+                saveGame();
+            }
+            
+            if (game.score > game.highScore) {
+                game.highScore = game.score;
+                localStorage.setItem('spaceWarHighScore', game.highScore);
+                highScoreElement.textContent = game.highScore;
+                highScoreDisplay.textContent = game.highScore;
+            }
+            
+            // Phát âm thanh hoàn thành level
+            playSound('levelComplete');
+            
+            levelCompleteScreen.style.display = 'block';
+            document.getElementById('levelCompleteText').textContent = `Điểm số: ${game.score} | Cấp độ: ${game.level}`;
+        }
+        
+        function gameOver() {
+            game.running = false;
+            
+            // Dừng nhạc nền
+            if (audioElements.background) {
+                audioElements.background.pause();
+                audioElements.background.currentTime = 0;
+            }
+            
+            // Phát âm thanh game over
+            playSound('gameOver');
+            
+            deleteSave();
+            
+            if (game.score > game.highScore) {
+                game.highScore = game.score;
+                localStorage.setItem('spaceWarHighScore', game.highScore);
+                highScoreElement.textContent = game.highScore;
+                highScoreDisplay.textContent = game.highScore;
+            }
+            
+            gameOverScreen.style.display = 'block';
+            document.getElementById('gameOverText').textContent = `Điểm số: ${game.score} | Cấp độ: ${game.level}`;
+        }
+        
+        function gameLoop(currentTime) {
+            const deltaTime = currentTime - game.lastTime;
+            game.lastTime = currentTime;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            drawStars();
+            
+            if (game.running) {
+                updatePlayer();
+                updateEnemies(deltaTime);
+                updateBoss(deltaTime);
+                updateBossBullets();
+                updateEnemyBullets();
+                updatePowerups();
+                
+                drawEnemies();
+                if (game.bossActive) {
+                    drawBoss();
+                    drawTargetLines();
+                }
+                drawBossBullets();
+                drawEnemyBullets();
+                drawBullets();
+                drawPlayer();
+                drawPowerups();
+                drawHitIndicators();
+                
+                if (Date.now() - game.lastSaveTime > 30000) {
+                    saveGame();
+                }
+            }
+            
+            drawParticles();
+            
+            game.animationId = requestAnimationFrame(gameLoop);
+        }
+        
+        // ========== XỬ LÝ SỰ KIỆN ==========
+        
+        window.addEventListener('keydown', (e) => {
+            const gameKeys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 
+                             'a', 'A', 'd', 'D', 'w', 'W', 's', 'S', 
+                             ' ', 'Shift', 'p', 'P'];
+            
+            if (gameKeys.includes(e.key)) {
+                e.preventDefault();
+                game.keys[e.key] = true;
+                
+                if (e.key === 'Shift') {
+                    game.player.isBoosting = true;
+                }
+                
+                if (e.key === 'p' || e.key === 'P') {
+                    game.running = !game.running;
+                    if (game.running) {
+                        game.lastTime = performance.now();
+                        gameLoop(game.lastTime);
+                        
+                        // Tiếp tục nhạc nền nếu âm thanh được bật
+                        if (soundEnabled && audioElements.background && audioElements.background.paused) {
+                            audioElements.background.play().catch(e => {
+                                console.log("Không thể phát nhạc nền:", e);
+                            });
+                        }
+                    } else {
+                        // Tạm dừng nhạc nền
+                        if (audioElements.background && !audioElements.background.paused) {
+                            audioElements.background.pause();
+                        }
+                    }
+                }
+            }
+        });
+        
+        window.addEventListener('keyup', (e) => {
+            const gameKeys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 
+                             'a', 'A', 'd', 'D', 'w', 'W', 's', 'S', 
+                             ' ', 'Shift', 'p', 'P'];
+            
+            if (gameKeys.includes(e.key)) {
+                e.preventDefault();
+                game.keys[e.key] = false;
+                
+                if (e.key === 'Shift') {
+                    game.player.isBoosting = false;
+                }
+            }
+        });
+        
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            game.mouse.x = e.clientX - rect.left;
+            game.mouse.y = e.clientY - rect.top;
+        });
+        
+        canvas.addEventListener('mousedown', (e) => {
+            if (e.button === 0) {
+                e.preventDefault();
+                game.mouse.down = true;
+            }
+        });
+        
+        canvas.addEventListener('mouseup', (e) => {
+            if (e.button === 0) {
+                e.preventDefault();
+                game.mouse.down = false;
+            }
+        });
+        
+        canvas.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            return false;
+        });
+        
+        mobileShootBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            game.mouse.down = true;
+        });
+        
+        mobileShootBtn.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            game.mouse.down = false;
+        });
+        
+        mobileBoostBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            game.player.isBoosting = true;
+        });
+        
+        mobileBoostBtn.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            game.player.isBoosting = false;
+        });
+        
+        document.addEventListener('touchmove', (e) => {
+            if (e.target === canvas || e.target === mobileShootBtn || e.target === mobileBoostBtn) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+        
+        // Xử lý nút âm thanh
+        soundToggleBtn.addEventListener('click', toggleSound);
+        
+        // Xử lý các nút game
+        startBtn.addEventListener('click', initGame);
+        continueBtn.addEventListener('click', continueGame);
+        restartBtn.addEventListener('click', initGame);
+        
+        nextLevelBtn.addEventListener('click', () => {
+            game.level++;
+            game.maxEnemies = Math.floor(game.maxEnemies * 1.2);
+            game.running = true;
+            levelCompleteScreen.style.display = 'none';
+            
+            game.bossActive = false;
+            game.boss = null;
+            game.bossBullets = [];
+            game.enemyBullets = [];
+            game.warningActive = false;
+            game.targetLines = [];
+            game.bossShooting = false;
+            game.bossShotCount = 0;
+            game.bossMaxShots = 3;
+            
+            spawnEnemies();
+            updateUI();
+            
+            saveGame();
+        });
+        
+        // ========== KHỞI TẠO BAN ĐẦU ==========
+        
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            createStars();
+            initAudio(); // Khởi tạo hệ thống âm thanh
+            
+            const hasValidSave = checkForValidSave();
+            
+            if (hasValidSave) {
+                const savedData = loadGame();
+                if (savedData) {
+                    console.log(`Found saved game: Level ${savedData.level}, Score: ${savedData.score}, Health: ${savedData.health}`);
+                }
+            } else {
+                continueBtn.style.display = 'none';
+            }
+            
+            startScreen.style.display = 'block';
+        });
+        
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            if (game.running) {
+                createStars();
+            }
+        });
+        
+        canvas.addEventListener('click', () => {
+            canvas.focus();
+        });
+        
+        canvas.tabIndex = 1000;
+        canvas.style.outline = 'none';
+        
+        window.addEventListener('beforeunload', () => {
+            if (game.running && game.player.health > 0) {
+                saveGame();
+            }
+        });
+        
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && game.running && game.player.health > 0) {
+                saveGame();
+            }
+        });
+        
+        window.addEventListener('wheel', (e) => {
+            if (game.running) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+        
+        window.addEventListener('keydown', (e) => {
+            if (game.running && (e.key === ' ' || e.key.startsWith('Arrow'))) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
